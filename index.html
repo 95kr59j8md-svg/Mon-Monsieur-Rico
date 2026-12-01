@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Scolaire - Saisie des notes</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; }
+        .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        select, button { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        button { background-color: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #0056b3; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        input[type="number"] { width: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .result-box { margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 8px; }
+        .success { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Tableau de Bord - Saisie des Notes</h1>
+    
+    <div class="controls">
+        <select id="classeSelect">
+            <option value="">-- Choisir une classe --</option>
+            <option value="6A">6ème A</option>
+        </select>
+        
+        <select id="matiereSelect">
+            <option value="maths">Mathématiques (Coef 4)</option>
+            <option value="francais">Français (Coef 3)</option>
+            <option value="histoire">Histoire (Coef 2)</option>
+        </select>
+        
+        <button onclick="calculerMoyennes()">Calculer et Enregistrer</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Matricule</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Note /20</th>
+            </tr>
+        </thead>
+        <tbody id="listeEleves">
+            <!-- Les élèves seront générés par Javascript -->
+        </tbody>
+    </table>
+
+    <div class="result-box" id="resultats" style="display: none;">
+        <h3>Résultats de la classe</h3>
+        <p><strong>Moyenne de la classe :</strong> <span id="moyClasse">0.00</span> / 20</p>
+        <p class="success">Notes enregistrées avec succès (Simulation frontend).</p>
+    </div>
+</div>
+
+<script>
+    // Simulation d'une base de données d'élèves
+    const eleves = [
+        { id: 1, matricule: "MAT-001", nom: "Dupont", prenom: "Jean" },
+        { id: 2, matricule: "MAT-002", nom: "Martin", prenom: "Sophie" },
+        { id: 3, matricule: "MAT-003", nom: "Bernard", prenom: "Lucas" }
+    ];
+
+    // Initialiser le tableau au chargement
+    window.onload = function() {
+        const tbody = document.getElementById('listeEleves');
+        eleves.forEach(eleve => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${eleve.matricule}</td>
+                <td>${eleve.nom}</td>
+                <td>${eleve.prenom}</td>
+                <td><input type="number" min="0" max="20" step="0.25" id="note-${eleve.id}" placeholder="Ex: 15.5"></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    };
+
+    // Fonction de calcul (Simulation de votre logique métier)
+    function calculerMoyennes() {
+        let totalNotes = 0;
+        let nbNotes = 0;
+
+        eleves.forEach(eleve => {
+            const input = document.getElementById(`note-${eleve.id}`);
+            const note = parseFloat(input.value);
+            
+            if (!isNaN(note) && note >= 0 && note <= 20) {
+                totalNotes += note;
+                nbNotes++;
+            } else if (input.value !== "") {
+                alert(`Erreur pour ${eleve.nom} : La note doit être entre 0 et 20.`);
+                return;
+            }
+        });
+
+        if (nbNotes > 0) {
+            const moyenne = totalNotes / nbNotes;
+            document.getElementById('moyClasse').innerText = moyenne.toFixed(2);
+            document.getElementById('resultats').style.display = 'block';
+        } else {
+            alert("Veuillez saisir au moins une note.");
+        }
+    }
+</script>
+
+</body>
+</html>
